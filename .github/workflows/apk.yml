@@ -1,0 +1,56 @@
+# Compila o APK automaticamente no GitHub (não precisa ter Flutter no PC).
+#  - A cada push na main: o APK fica em Actions › (execução) › Artifacts.
+#  - Ao criar uma tag v* (ex.: v1.0.0): o APK também é publicado em Releases.
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Gerar arquivos padrão do Android
+        run: bash preparar_android.sh
+
+      - name: Análise estática
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Testes
+        run: flutter test
+
+      - name: Compilar APK
+        run: flutter build apk --release
+
+      - name: Renomear APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk coletor-plantas.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coletor-plantas-apk
+          path: coletor-plantas.apk
+
+      - name: Publicar na Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: coletor-plantas.apk

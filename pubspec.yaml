@@ -1,0 +1,32 @@
+name: coletor_plantas
+description: >-
+  App Android simples para coletar fotos de plantas em campo, já organizadas
+  por indivíduo e por órgão, formando um dataset para visão computacional.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Câmera (preview + captura)
+  camera: ^0.11.1
+  # GPS (latitude, longitude e precisão)
+  geolocator: ^14.0.0
+  # Permissões de câmera, localização e armazenamento, com tela explicativa
+  permission_handler: ^12.0.0
+  # Compressão nativa (rápida) das fotos para ~1–2 MB
+  flutter_image_compress: ^2.4.0
+  # Compartilhar o CSV exportado
+  share_plus: ^11.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
