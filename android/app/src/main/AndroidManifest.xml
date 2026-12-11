@@ -12,10 +12,12 @@
     <!-- Armazenamento: Android 10 ou anterior -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="29" />
+        android:maxSdkVersion="29"
+        tools:replace="android:maxSdkVersion" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
+        android:maxSdkVersion="32"
+        tools:replace="android:maxSdkVersion" />
     <!-- Armazenamento: Android 11+ ("Acesso a todos os arquivos"), para gravar
          em /storage/emulated/0/dataset_plantas e ler de novo após reinstalar. -->
     <uses-permission
