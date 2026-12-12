@@ -24,4 +24,31 @@ class Sistema {
       // Não é crítico: no pior caso o arquivo aparece no PC depois.
     }
   }
+
+  /// Copia a foto [origem] para [destino] registrando-a no MediaStore com
+  /// RELATIVE_PATH = [pastaRelativa] (ex.: Pictures/dataset_plantas/IND_001).
+  /// A galeria passa a mostrar a foto no álbum do dataset. Lança erro se falhar.
+  static Future<void> salvarImagem({
+    required String origem,
+    required String pastaRelativa,
+    required String nome,
+    required String destino,
+    DateTime? data,
+  }) async {
+    await _canal.invokeMethod('salvarImagem', {
+      'origem': origem,
+      'pastaRelativa': pastaRelativa,
+      'nome': nome,
+      'destino': destino,
+      'dataMs': data?.millisecondsSinceEpoch,
+    });
+  }
+
+  /// Apaga os arquivos do disco e do MediaStore (galeria e PC via USB).
+  /// Devolve os caminhos que não puderam ser apagados (vazio = tudo certo).
+  static Future<List<String>> apagarMidia(List<String> caminhos) async {
+    if (caminhos.isEmpty) return const [];
+    final falhas = await _canal.invokeListMethod<String>('apagarMidia', {'caminhos': caminhos});
+    return falhas ?? const [];
+  }
 }

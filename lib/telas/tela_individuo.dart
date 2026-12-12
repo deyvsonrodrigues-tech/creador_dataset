@@ -1,5 +1,5 @@
 // Detalhes de um indivíduo: editar apelido/espécie, atualizar GPS,
-// continuar fotografando e ver/apagar fotos.
+// continuar fotografando, ver/apagar fotos e excluir o indivíduo.
 
 import 'dart:io';
 
@@ -9,6 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import '../modelos.dart';
 import '../servicos/repositorio.dart';
 import '../util.dart';
+import '../widgets/dialogo_excluir_individuo.dart';
 import '../widgets/painel_gps.dart';
 import 'tela_camera.dart';
 
@@ -172,6 +173,16 @@ class _TelaIndividuoState extends State<TelaIndividuo> {
     }
   }
 
+  Future<void> _excluir() async {
+    final excluido = await excluirIndividuoComConfirmacao(context, _ind);
+    if (!mounted) return;
+    if (excluido) {
+      Navigator.of(context).pop(); // a lista se redesenha ao voltar
+    } else {
+      setState(() {}); // exclusão parcial pode ter mudado as fotos
+    }
+  }
+
   Future<void> _fotografar() async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TelaCamera(individuo: _ind)));
     if (mounted) setState(() {});
@@ -187,6 +198,7 @@ class _TelaIndividuoState extends State<TelaIndividuo> {
         title: Text(ind.codigo),
         actions: [
           IconButton(tooltip: 'Editar apelido e espécie', icon: const Icon(Icons.edit), onPressed: _editar),
+          IconButton(tooltip: 'Excluir indivíduo', icon: const Icon(Icons.delete_outline), onPressed: _excluir),
         ],
       ),
       body: ListView(

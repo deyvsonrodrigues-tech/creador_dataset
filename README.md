@@ -34,24 +34,27 @@ Feito para o projeto PIBITI de identificação de plantas do Cerrado (IF Goiano 
 | 2 | **Novo indivíduo**: código sequencial automático (`IND_001`, `IND_002`…), apelido e espécie opcionais, data/hora e **GPS** (latitude, longitude e precisão). O GPS fica ligado enquanto a tela está aberta e guarda a **melhor leitura**. Se falhar, salva mesmo assim com a localização em branco. |
 | 3 | **Câmera do indivíduo**: preview grande e uma fileira de botões **Folha · Casca · Flor · Fruto · Planta inteira**. Cada botão tira a foto na hora, salva com o órgão certo, vibra e mostra “✓ salvo”. Contador de fotos por órgão em cada botão. Toque no preview para focar; botão de flash. |
 | 4 | **Continuar depois**: pela lista, toque no ícone de câmera de um indivíduo (ou abra os detalhes › “Continuar fotografando”). |
-| 5 | **Organização em disco**: pasta `dataset_plantas` › uma pasta por indivíduo › arquivos `IND_001_folha_001.jpg`. Acessível ao ligar o celular no PC. |
+| 5 | **Organização em disco**: pasta `Pictures/dataset_plantas` › uma pasta por indivíduo › arquivos `IND_001_folha_001.jpg`. Acessível ao ligar o celular no PC. Na galeria, as fotos ficam em álbuns próprios (um por indivíduo), separadas das fotos da câmera. |
 | 6 | **Exportar CSV** (ícone ⬇ na barra): gera `dataset_plantas.csv` na pasta raiz, uma linha por foto, e permite **compartilhar** (WhatsApp, Drive, e-mail…). |
 | 7 | **Editar** apelido e espécie depois, **atualizar o GPS** e **apagar uma foto errada** (com confirmação). |
+| 8 | **Excluir um indivíduo inteiro**: deslize o item da lista para a esquerda, segure o dedo nele ou use a lixeira na tela do indivíduo. Apaga as fotos (também da galeria e do PC), o JSON e a pasta. O código excluído **não é reaproveitado**: se o último era `IND_005`, o próximo é `IND_006`. |
 
 ## Como os arquivos ficam no celular
 
 ```
 Armazenamento interno/
-└── dataset_plantas/
-    ├── dataset_plantas.csv            ← gerado pelo botão "Exportar CSV"
-    ├── IND_001/
-    │   ├── IND_001.json               ← dados do indivíduo + lista de fotos
-    │   ├── IND_001_folha_001.jpg
-    │   ├── IND_001_folha_002.jpg
-    │   ├── IND_001_casca_001.jpg
-    │   └── IND_001_planta_inteira_001.jpg
-    └── IND_002/
-        └── ...
+└── Pictures/
+    └── dataset_plantas/
+        ├── dataset_plantas.csv            ← gerado pelo botão "Exportar CSV"
+        ├── controle.json                  ← último código usado (não mexa)
+        ├── IND_001/
+        │   ├── IND_001.json               ← dados do indivíduo + lista de fotos
+        │   ├── IND_001_folha_001.jpg
+        │   ├── IND_001_folha_002.jpg
+        │   ├── IND_001_casca_001.jpg
+        │   └── IND_001_planta_inteira_001.jpg
+        └── IND_002/
+            └── ...
 ```
 
 Exemplo de CSV:
@@ -122,8 +125,9 @@ Roteiro rápido (o completo, com checklist, está em **[docs/TESTE_NO_CELULAR.md
 3. **Fotos**: toque em *Folha* 2 vezes e em *Casca* 1 vez. Deve vibrar, aparecer “✓ salvo” e os contadores irem para 2 e 1.
 4. **Voltar e continuar**: volte para a lista, toque no ícone 📷 do indivíduo e tire mais uma foto de *Flor*.
 5. **Editar / apagar**: toque no cartão do indivíduo › *Editar* (mude a espécie) › toque numa miniatura › *Apagar* › confirme.
-6. **Exportar**: na lista, toque em ⬇ › *Compartilhar* e mande o CSV para você mesmo.
-7. **No PC**: ligue o cabo USB, escolha **Transferência de arquivos** na notificação do Android e abra *Armazenamento interno › dataset_plantas*.
+6. **Excluir indivíduo**: na lista, deslize um indivíduo de teste para a esquerda › *Excluir*. Ele some da lista e aparece “Indivíduo excluído”.
+7. **Exportar**: na lista, toque em ⬇ › *Compartilhar* e mande o CSV para você mesmo.
+8. **No PC**: ligue o cabo USB, escolha **Transferência de arquivos** na notificação do Android e abra *Armazenamento interno › Pictures › dataset_plantas*.
 
 ---
 
@@ -178,7 +182,7 @@ Tudo em [`lib/config.dart`](lib/config.dart):
 
 | Constante | Padrão | O que muda |
 |---|---|---|
-| `pastaRaiz` | `dataset_plantas` | Nome da pasta no armazenamento interno |
+| `pastaRaiz` | `dataset_plantas` | Nome da pasta do dataset dentro de `Pictures` |
 | `nomeCsv` | `dataset_plantas.csv` | Nome do CSV exportado |
 | `resolucaoCamera` | `ResolutionPreset.max` | Resolução de captura (antes de reduzir) |
 | `ladoMenorPx` | `2048` | Lado menor da foto final (2048 → ~2048×2731) |

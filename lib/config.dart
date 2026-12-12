@@ -3,12 +3,27 @@
 import 'package:camera/camera.dart' show ResolutionPreset;
 
 class Config {
-  /// Nome da pasta criada na raiz do armazenamento interno do celular
-  /// (/storage/emulated/0/dataset_plantas). É ela que aparece no PC via USB.
+  /// Pasta de mídia do Android onde fica o dataset. Em "Pictures" a galeria
+  /// mostra as fotos em álbuns próprios, separadas das fotos da câmera (DCIM).
+  static const String pastaMidia = 'Pictures';
+
+  /// Nome da pasta do dataset dentro de [pastaMidia]
+  /// (/storage/emulated/0/Pictures/dataset_plantas). É ela que aparece no PC via USB.
   static const String pastaRaiz = 'dataset_plantas';
+
+  /// Caminho da pasta do dataset a partir do armazenamento interno.
+  static const String caminhoRaiz = '$pastaMidia/$pastaRaiz';
+
+  /// Pasta usada pelas versões antigas do app (/storage/emulated/0/dataset_plantas).
+  /// Na abertura, o que estiver nela é migrado para [caminhoRaiz].
+  static const String pastaAntiga = 'dataset_plantas';
 
   /// Nome do CSV gerado pelo botão "Exportar".
   static const String nomeCsv = 'dataset_plantas.csv';
+
+  /// Arquivo na pasta do dataset que guarda o último código de indivíduo
+  /// usado, para um código excluído nunca ser reaproveitado.
+  static const String nomeControle = 'controle.json';
 
   /// Resolução da câmera. "max" usa o sensor inteiro (ex.: 4000x3000) e
   /// depois o app reduz para [ladoMenorPx]. Assim o enquadramento é 4:3 e não

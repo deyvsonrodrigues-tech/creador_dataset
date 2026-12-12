@@ -31,23 +31,27 @@ flowchart LR
     Telas --> R
     Telas --> PE
     S -->|MethodChannel| K[MainActivity.kt]
-    R --> D[(dataset_plantas/ no armazenamento interno)]
+    R --> D[(Pictures/dataset_plantas/ no armazenamento interno)]
 ```
 
 | Arquivo | Responsabilidade |
 |---|---|
 | `modelos.dart` | `Orgao` (enum com slug, rótulo e ícone), `Foto`, `Individuo`, conversão JSON com nomes Darwin Core. |
-| `servicos/repositorio.dart` | Única classe que toca no disco: cria pastas, grava JSON de forma atômica, comprime e salva fotos, apaga fotos, sincroniza com o disco e exporta o CSV. |
+| `servicos/repositorio.dart` | Única classe que toca no disco: cria pastas, grava JSON de forma atômica, comprime e salva fotos, apaga fotos e indivíduos, migra a pasta antiga, sincroniza com o disco e exporta o CSV. |
 | `servicos/permissoes.dart` | Decide qual permissão de armazenamento pedir conforme a versão do Android. |
-| `servicos/sistema.dart` + `MainActivity.kt` | Canal nativo mínimo: versão do Android, raiz do armazenamento e *media scan*. |
+| `servicos/sistema.dart` + `MainActivity.kt` | Canal nativo mínimo: versão do Android, raiz do armazenamento, *media scan* e gravar/apagar fotos pelo MediaStore. |
 | `widgets/painel_gps.dart` | Liga o GPS em fluxo contínuo e guarda a leitura de menor erro. Reusado em "Novo indivíduo" e "Atualizar GPS". |
 | `util.dart` | Funções puras e testadas: códigos, nomes de arquivo, datas ISO com fuso, CSV, leitura do tamanho do JPEG. |
 
 ## Decisões técnicas
 
-**Onde salvar.** As fotos vão para `/storage/emulated/0/dataset_plantas`, visível no PC via USB (MTP). No Android 11+ isso exige a permissão *Acesso a todos os arquivos* (`MANAGE_EXTERNAL_STORAGE`); no Android 10 ou anterior, a permissão clássica de armazenamento (`requestLegacyExternalStorage` no manifesto). Alternativas descartadas:
+**Onde salvar.** As fotos vão para `/storage/emulated/0/Pictures/dataset_plantas`, visível no PC via USB (MTP). Cada foto é gravada pelo MediaStore com `RELATIVE_PATH = Pictures/dataset_plantas/IND_xxx` (no Android 9 ou anterior, gravação direta + *media scan*), então a galeria mostra um álbum por indivíduo, separado da câmera (DCIM). Não há `.nomedia`: as fotos continuam visíveis na galeria. A câmera grava primeiro um temporário no cache do app (invisível para a galeria); ele e a versão comprimida são sempre apagados depois de salvar. O JSON, o CSV e o `controle.json` ficam na mesma pasta, gravados diretamente. No Android 11+ isso exige a permissão *Acesso a todos os arquivos* (`MANAGE_EXTERNAL_STORAGE`); no Android 10 ou anterior, a permissão clássica de armazenamento (`requestLegacyExternalStorage` no manifesto). Alternativas descartadas:
 - *Pasta privada do app* (`Android/data/...`): é apagada ao desinstalar — risco de perder a coleta — e fica escondida em vários celulares.
-- *MediaStore em `Pictures/`*: não permite gravar o JSON junto das fotos nem ler de novo depois de reinstalar.
+- *Só MediaStore, sem “Acesso a todos os arquivos”*: não permite gravar o JSON e o CSV dentro de `Pictures/` nem ler as fotos de novo depois de reinstalar.
+
+**Migração.** Versões antigas gravavam em `/storage/emulated/0/dataset_plantas`. Na abertura, cada indivíduo de lá é copiado para a pasta nova (fotos pelo MediaStore, conferindo o tamanho; o JSON por último). Só depois a pasta antiga é apagada. Se uma cópia falhar, o que foi copiado é desfeito, o indivíduo fica inteiro na pasta antiga e a migração é tentada de novo na próxima abertura.
+
+**Excluir indivíduo.** Apaga as fotos (MediaStore + disco), depois o JSON e a pasta. Se alguma foto não puder ser apagada, o JSON é regravado só com as que sobraram, o indivíduo fica na lista e o usuário é avisado. O número do código excluído fica em `controle.json`, e `proximoCodigo` nunca volta atrás dele.
 
 **Media scan.** Depois de criar ou apagar um arquivo, o app chama `MediaScannerConnection.scanFile`. Sem isso, em alguns celulares o arquivo só aparece no PC depois de reiniciar.
 

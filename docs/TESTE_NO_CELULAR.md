@@ -46,11 +46,17 @@ Marque cada item:
 - [ ] Tela do indivíduo: *Editar* muda apelido/espécie e a lista reflete a mudança.
 - [ ] *Atualizar GPS* grava a nova posição.
 - [ ] Tocar numa miniatura › *Apagar* › confirmar: a foto some da tela e da pasta.
+- [ ] Excluir indivíduo: crie um indivíduo de teste e tire 2 fotos. Deslize o item para a esquerda (ou segure o dedo nele, ou use a lixeira na tela do indivíduo). A confirmação diz “Excluir IND_xxx (apelido) e suas 2 fotos? Isso não pode ser desfeito.”; *Cancelar* não muda nada; *Excluir* (vermelho) remove o item e mostra “Indivíduo excluído”.
+- [ ] Depois de excluir: a pasta `IND_xxx` sumiu no PC e o álbum sumiu da galeria; o CSV exportado não tem linhas dele; o próximo indivíduo criado recebe o código seguinte (não reaproveita o excluído).
 
 **Exportação e PC**
 - [ ] ⬇ na lista gera o CSV e mostra quantas fotos foram exportadas.
 - [ ] *Compartilhar* abre o menu do Android (WhatsApp, Drive, e-mail…).
-- [ ] No PC (cabo USB › *Transferência de arquivos*): `Armazenamento interno/dataset_plantas` tem as pastas `IND_xxx`, as fotos e o CSV.
+- [ ] No PC (cabo USB › *Transferência de arquivos*): `Armazenamento interno/Pictures/dataset_plantas` tem as pastas `IND_xxx`, as fotos e o CSV.
+
+**Galeria**
+- [ ] Tire uma foto e abra a galeria: ela aparece no álbum `IND_xxx` (dentro de `Pictures/dataset_plantas`), e **não** no álbum Câmera. No PC, `DCIM/Camera` não tem foto nova.
+- [ ] Atualização de uma versão antiga: na primeira abertura aparece “Fotos migradas” com o número de fotos; a pasta `Armazenamento interno/dataset_plantas` some e tudo está em `Pictures/dataset_plantas`.
 - [ ] As fotos têm entre ~1 e 2 MB e o CSV abre no LibreOffice/Excel/Pandas.
 
 **Robustez**

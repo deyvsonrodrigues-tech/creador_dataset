@@ -114,7 +114,7 @@ class _TelaPermissoesState extends State<TelaPermissoes> with WidgetsBindingObse
           _ItemPermissao(
             icone: Icons.folder,
             titulo: 'Arquivos (armazenamento)',
-            texto: 'Para salvar as fotos na pasta "${Config.pastaRaiz}", que você acessa '
+            texto: 'Para salvar as fotos na pasta "${Config.caminhoRaiz}", que você acessa '
                 'ao ligar o celular no PC. No Android 11 ou mais novo, vai abrir a tela '
                 '"Acesso a todos os arquivos": ative a chave e volte.',
             obrigatoria: true,

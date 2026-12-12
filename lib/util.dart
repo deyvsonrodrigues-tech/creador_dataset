@@ -25,6 +25,18 @@ String nomeArquivoFoto(String codigo, String orgaoSlug, int numero) =>
   return (codigo: m.group(1)!, orgao: m.group(2)!, numero: int.parse(m.group(3)!));
 }
 
+/// Pergunta mostrada antes de excluir um indivíduo, ex.:
+/// "Excluir IND_003 (pequi) e suas 7 fotos? Isso não pode ser desfeito."
+String textoExcluirIndividuo(String codigo, String apelido, int fotos) {
+  final nome = apelido.trim().isEmpty ? codigo : '$codigo (${apelido.trim()})';
+  final complemento = switch (fotos) {
+    0 => '',
+    1 => ' e sua 1 foto',
+    _ => ' e suas $fotos fotos',
+  };
+  return 'Excluir $nome$complemento? Isso não pode ser desfeito.';
+}
+
 /// Data/hora no padrão ISO 8601 com fuso, ex.: 2026-12-10T17:52:03-03:00.
 /// É o formato recomendado para o campo eventDate do Darwin Core.
 String isoComFuso(DateTime data) {

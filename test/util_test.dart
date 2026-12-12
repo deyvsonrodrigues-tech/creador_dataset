@@ -64,4 +64,10 @@ void main() {
     expect(calcularAmostragem(6000, 2048), 2);
     expect(calcularAmostragem(12000, 2048), 4);
   });
+  test('texto de confirmação ao excluir indivíduo', () {
+    expect(textoExcluirIndividuo('IND_003', 'pequi', 7),
+        'Excluir IND_003 (pequi) e suas 7 fotos? Isso não pode ser desfeito.');
+    expect(textoExcluirIndividuo('IND_003', '', 1), 'Excluir IND_003 e sua 1 foto? Isso não pode ser desfeito.');
+    expect(textoExcluirIndividuo('IND_003', '  ', 0), 'Excluir IND_003? Isso não pode ser desfeito.');
+  });
 }

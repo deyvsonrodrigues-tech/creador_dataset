@@ -1,4 +1,5 @@
 // Tela inicial: lista de indivíduos, botão "Novo indivíduo" e exportação do CSV.
+// Para excluir um indivíduo: deslize o item para a esquerda ou segure o dedo nele.
 
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -7,6 +8,7 @@ import '../config.dart';
 import '../modelos.dart';
 import '../servicos/repositorio.dart';
 import '../util.dart';
+import '../widgets/dialogo_excluir_individuo.dart';
 import 'tela_camera.dart';
 import 'tela_individuo.dart';
 import 'tela_novo_individuo.dart';
@@ -21,6 +23,40 @@ class TelaLista extends StatefulWidget {
 class _TelaListaState extends State<TelaLista> {
   final _repo = Repositorio.instancia;
   bool _exportando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _avisarMigracao());
+  }
+
+  /// Depois da atualização, as fotos da pasta antiga são movidas para
+  /// Pictures/dataset_plantas (ver Repositorio._migrarPastaAntiga). Avisa quantas.
+  void _avisarMigracao() {
+    final m = _repo.migracao;
+    _repo.migracao = null;
+    if (!mounted || m == null || (m.migradas == 0 && m.falhas == 0)) return;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Fotos migradas'),
+        content: Text(
+          '${m.migradas} foto(s) foram movidas para ${Config.caminhoRaiz}. '
+          'Na galeria, elas aparecem num álbum separado, fora da câmera.'
+          '${m.falhas == 0 ? '' : '\n\n${m.falhas} foto(s) não puderam ser movidas e continuam '
+              'na pasta antiga (${Config.pastaAntiga}). O app tenta de novo na próxima abertura.'}',
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ),
+    );
+  }
+
+  /// Pergunta e exclui. Em caso de erro, redesenha (as fotos podem ter mudado).
+  Future<bool> _excluir(Individuo ind) async {
+    final excluido = await excluirIndividuoComConfirmacao(context, ind);
+    if (!excluido && mounted) setState(() {});
+    return excluido;
+  }
 
   /// Abre uma tela e, ao voltar, redesenha a lista (contagens podem ter mudado).
   Future<void> _abrir(Widget tela) async {
@@ -81,7 +117,10 @@ class _TelaListaState extends State<TelaLista> {
           child: Text(
             'Pasta: ${_repo.raiz.path}\n\n'
             'No PC: ligue o celular pelo cabo USB, escolha "Transferência de arquivos" '
-            'na notificação do Android e abra "Armazenamento interno" › ${Config.pastaRaiz}.\n\n'
+            'na notificação do Android e abra "Armazenamento interno" › ${Config.pastaMidia} › '
+            '${Config.pastaRaiz}.\n\n'
+            'Na galeria do celular, as fotos ficam em álbuns próprios (IND_001, IND_002…), '
+            'separadas das fotos da câmera.\n\n'
             'Cada indivíduo tem uma pasta (IND_001, IND_002…) com as fotos '
             '(IND_001_folha_001.jpg…) e um arquivo .json com os dados.\n\n'
             'Toque em "Exportar CSV" para gerar ${Config.nomeCsv} com uma linha por foto.\n\n'
@@ -145,11 +184,25 @@ class _TelaListaState extends State<TelaLista> {
             : ListView.builder(
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
                 itemCount: lista.length,
-                itemBuilder: (_, i) => _CartaoIndividuo(
-                  individuo: lista[i],
-                  aoTocar: () => _abrir(TelaIndividuo(individuo: lista[i])),
-                  aoFotografar: () => _abrir(TelaCamera(individuo: lista[i])),
-                ),
+                itemBuilder: (_, i) {
+                  final ind = lista[i];
+                  return Dismissible(
+                    key: ValueKey(ind.codigo),
+                    direction: DismissDirection.endToStart,
+                    background: const _FundoExcluir(),
+                    // Só some da lista se a exclusão deu certo de verdade.
+                    confirmDismiss: (_) => _excluir(ind),
+                    onDismissed: (_) => setState(() {}),
+                    child: _CartaoIndividuo(
+                      individuo: ind,
+                      aoTocar: () => _abrir(TelaIndividuo(individuo: ind)),
+                      aoSegurar: () async {
+                        if (await _excluir(ind) && mounted) setState(() {});
+                      },
+                      aoFotografar: () => _abrir(TelaCamera(individuo: ind)),
+                    ),
+                  );
+                },
               ),
       ),
       bottomNavigationBar: SafeArea(
@@ -169,11 +222,40 @@ class _TelaListaState extends State<TelaLista> {
   }
 }
 
+/// Fundo vermelho que aparece ao deslizar um indivíduo para excluir.
+class _FundoExcluir extends StatelessWidget {
+  const _FundoExcluir();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      alignment: Alignment.centerRight,
+      decoration: BoxDecoration(color: Colors.red.shade700, borderRadius: BorderRadius.circular(12)),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Excluir', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+          SizedBox(width: 8),
+          Icon(Icons.delete, color: Colors.white, size: 30),
+        ],
+      ),
+    );
+  }
+}
+
 class _CartaoIndividuo extends StatelessWidget {
-  const _CartaoIndividuo({required this.individuo, required this.aoTocar, required this.aoFotografar});
+  const _CartaoIndividuo({
+    required this.individuo,
+    required this.aoTocar,
+    required this.aoSegurar,
+    required this.aoFotografar,
+  });
 
   final Individuo individuo;
   final VoidCallback aoTocar;
+  final VoidCallback aoSegurar; // toque longo: excluir
   final VoidCallback aoFotografar;
 
   @override
@@ -183,6 +265,7 @@ class _CartaoIndividuo extends StatelessWidget {
     return Card(
       child: InkWell(
         onTap: aoTocar,
+        onLongPress: aoSegurar,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),

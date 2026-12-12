@@ -2,9 +2,12 @@
 
 ## Pastas e nomes de arquivo
 
+Fica em `Armazenamento interno/Pictures/dataset_plantas` (versões antigas usavam `Armazenamento interno/dataset_plantas`; o app move tudo sozinho na primeira abertura depois da atualização).
+
 ```
 dataset_plantas/
 ├── dataset_plantas.csv
+├── controle.json        ← último código usado
 ├── IND_001/
 │   ├── IND_001.json
 │   ├── IND_001_folha_001.jpg
@@ -14,7 +17,7 @@ dataset_plantas/
 
 | Parte | Regra |
 |---|---|
-| Código do indivíduo | `IND_` + número sequencial com 3 dígitos (`IND_001`… `IND_999`, depois `IND_1000`). Nunca é reutilizado enquanto a pasta existir. |
+| Código do indivíduo | `IND_` + número sequencial com 3 dígitos (`IND_001`… `IND_999`, depois `IND_1000`). Nunca é reutilizado, nem depois de o indivíduo ser excluído (o último número usado fica em `controle.json`). |
 | Nome da foto | `<código>_<órgão>_<número>.jpg`, ex.: `IND_001_planta_inteira_003.jpg`. O número é por órgão dentro do indivíduo. |
 | Órgãos (`subjectPart`) | `folha`, `casca`, `flor`, `fruto`, `planta_inteira` |
 | Foto | JPEG, lado menor 2048 px (~5,6 MP), qualidade 85, rotação já aplicada, sem EXIF. Tamanho típico: 1–2 MB. |
